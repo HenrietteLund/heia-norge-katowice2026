@@ -162,6 +162,17 @@ h2 .ny{vertical-align:6px}
 .tabs .ny{position:absolute;top:-8px;right:-4px;margin:0;border:2px solid var(--bg)}
 .tile .ny{position:absolute;top:6px;left:6px;margin:0}
 
+/* Tilbake-knapp */
+.back-bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px}
+.back-bar[hidden]{display:none}
+.back{display:block;max-width:640px;margin:0 auto;padding:0 20px;color:var(--accent);font-weight:700;font-size:17px;text-decoration:none}
+.back:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tabs[hidden]{display:none}
+
+/* Leiligheten */
+.cta{display:inline-block;margin-top:14px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:11px 18px}
+.cta:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
 footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -184,13 +195,17 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
   </div>
 </header>
 
-<nav class="tabs" aria-label="Sider">
-  <a href="#hjem" data-tab="hjem">Forside</a>
+<div class="back-bar" id="backBar" hidden>
+  <a href="#hjem" class="back">&#8249; Tilbake til forsiden</a>
+</div>
+
+<nav class="tabs" id="tabs" aria-label="Sider">
   <a href="#bilder" data-tab="bilder">Bilder</a>
   <a href="#kampene" data-tab="kampene">Kampene</a>
   <a href="#billetter" data-tab="billetter">Billetter</a>
   <a href="#tropp" data-tab="tropp">Norges tropp</a>
   <a href="#pakkeliste" data-tab="pakkeliste">Pakkeliste</a>
+  <a href="#leiligheten" data-tab="leiligheten">Leiligheten</a>
 </nav>
 
 <main class="wrap">
@@ -339,6 +354,18 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
     <button type="button" id="reset">Nullstill listen</button>
   </div>
   <p class="muted" style="font-size:14px;margin:10px 0 0">Avkryssingene lagres bare på telefonen eller PC-en du bruker.</p>
+</section>
+</div>
+
+<div class="view" data-view="leiligheten" hidden>
+<section>
+  <h2 data-id="leiligheten" data-ny="2026-11-24T21:23:00+01:00">Leiligheten</h2>
+  <div class="panel">
+    <p style="margin:0;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:26px;font-weight:700;line-height:1.1">Elegancki apartament przy Rynku</p>
+    <p class="muted" style="margin:4px 0 0">Katowice, ved torget Rynek</p>
+    <p style="margin:12px 0 0;font-weight:600">Tor 17. – man 21. desember, 4 netter</p>
+    <a class="cta" href="https://www.booking.com/Share-CuLTJ9" target="_blank" rel="noopener">Se leiligheten på booking.com</a>
+  </div>
 </section>
 </div>
 </main>
@@ -557,14 +584,22 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
   window.addEventListener('hashchange',visit);
   visit();
 })();
-// Faner
+// Sider: knappene vises på forsiden, tilbake-knappen på de andre sidene
 (function(){
   var views=document.querySelectorAll('.view'), tabs=document.querySelectorAll('.tabs a');
+  var nav=document.getElementById('tabs'), bar=document.getElementById('backBar'), first=true;
   function show(){
     var name=location.hash.slice(1);
     if(!document.querySelector('.view[data-view="'+name+'"]')) name='hjem';
     views.forEach(function(v){ v.hidden=v.getAttribute('data-view')!==name; });
     tabs.forEach(function(t){ if(t.getAttribute('data-tab')===name) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current'); });
+    var home=name==='hjem';
+    nav.hidden=!home; bar.hidden=home;
+    if(!first){
+      var top=(home?nav:bar).getBoundingClientRect().top+window.scrollY-(home?8:0);
+      if(window.scrollY>top||!home) window.scrollTo(0,top);
+    }
+    first=false;
   }
   window.addEventListener('hashchange',show);
   show();
