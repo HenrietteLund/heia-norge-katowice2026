@@ -129,7 +129,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .lightbox img,.lightbox video{max-width:100%;max-height:78vh;border-radius:8px}
 .play{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(0,32,91,.8)}
 .play::after{content:"";position:absolute;left:17px;top:13px;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #fff}
-.lightbox .row{display:flex;gap:10px}
+.lightbox .row{display:flex;gap:10px;align-items:center}
+.lightbox #lbPrev,.lightbox #lbNext{font-size:26px;line-height:1;padding:4px 14px 8px}
+.lb-count{color:#C9D3E6;font-size:15px;min-width:52px;text-align:center}
+.lightbox img,.lightbox video{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+body.lb-open{overflow:hidden}
 .lightbox button{margin:0;color:#fff;border-color:rgba(255,255,255,.4)}
 
 /* Vær */
@@ -329,6 +333,9 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
   <img id="lbImg" alt="Bilde fra turen">
   <video id="lbVid" controls playsinline hidden></video>
   <div class="row">
+    <button type="button" id="lbPrev" aria-label="Forrige">&#8249;</button>
+    <span id="lbCount" class="lb-count" aria-live="polite"></span>
+    <button type="button" id="lbNext" aria-label="Neste">&#8250;</button>
     <button type="button" id="lbClose">Lukk</button>
   </div>
 </div>
@@ -395,29 +402,60 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
   render();
 })();
 
-// Bildevegg
+// Bildevegg og visning med sveip
 (function(){
   var wall=document.getElementById('wall'), status=document.getElementById('wallStatus');
-  var lb=document.getElementById('lightbox'), lbImg=document.getElementById('lbImg'), lbClose=document.getElementById('lbClose');
-  var tiles=wall.querySelectorAll('img');
-  if(!tiles.length){
+  var lb=document.getElementById('lightbox'), lbImg=document.getElementById('lbImg'), lbVid=document.getElementById('lbVid');
+  var lbClose=document.getElementById('lbClose'), lbPrev=document.getElementById('lbPrev'), lbNext=document.getElementById('lbNext'), lbCount=document.getElementById('lbCount');
+  if(!wall.querySelectorAll('img').length){
     var p=document.createElement('p'); p.className='wall-empty'; p.textContent='Bilder fra turen kommer her.'; wall.appendChild(p);
-  } else {
-    status.textContent='';
+  } else { status.textContent=''; }
+  var list=[], idx=0;
+  function item(el){ return {video:el.getAttribute('data-video'), src:el.querySelector('img').src}; }
+  function show(){
+    var it=list[idx];
+    lbVid.pause();
+    if(it.video){ lbImg.hidden=true; lbImg.removeAttribute('src'); lbVid.hidden=false; lbVid.src=it.video; lbVid.play().catch(function(){}); }
+    else { lbVid.hidden=true; lbVid.removeAttribute('src'); lbImg.hidden=false; lbImg.src=it.src; }
+    var many=list.length>1;
+    lbPrev.hidden=lbNext.hidden=lbCount.hidden=!many;
+    lbCount.textContent=(idx+1)+' av '+list.length;
   }
-  var lbVid=document.getElementById('lbVid');
+  function open(els,i){
+    list=Array.prototype.map.call(els,item); idx=i;
+    lb.classList.add('open'); document.body.classList.add('lb-open'); show(); lbClose.focus();
+  }
+  function go(d){ if(list.length<2) return; idx=(idx+d+list.length)%list.length; show(); }
+  function close(){ lb.classList.remove('open'); document.body.classList.remove('lb-open'); lbImg.removeAttribute('src'); lbVid.pause(); lbVid.removeAttribute('src'); lbVid.load(); }
   wall.addEventListener('click',function(e){
     var b=e.target.closest('.tile'); if(!b) return;
-    var v=b.getAttribute('data-video');
-    if(v){ lbImg.hidden=true; lbVid.hidden=false; lbVid.src=v; lb.classList.add('open'); lbVid.play().catch(function(){}); }
-    else { lbVid.hidden=true; lbImg.hidden=false; lbImg.src=b.querySelector('img').src; lb.classList.add('open'); }
-    lbClose.focus();
+    var all=wall.querySelectorAll('.tile'); open(all,Array.prototype.indexOf.call(all,b));
   });
-  document.querySelectorAll('.ticket').forEach(function(t){ t.addEventListener('click',function(){ lbVid.hidden=true; lbImg.hidden=false; lbImg.src=t.querySelector('img').src; lb.classList.add('open'); lbClose.focus(); }); });
-  function close(){ lb.classList.remove('open'); lbImg.removeAttribute('src'); lbVid.pause(); lbVid.removeAttribute('src'); lbVid.load(); }
+  var tickets=document.querySelectorAll('.ticket');
+  tickets.forEach(function(t,i){ t.addEventListener('click',function(){ open(tickets,i); }); });
+  lbPrev.addEventListener('click',function(){ go(-1); });
+  lbNext.addEventListener('click',function(){ go(1); });
   lbClose.addEventListener('click',close);
   lb.addEventListener('click',function(e){ if(e.target===lb) close(); });
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && lb.classList.contains('open')) close(); });
+  document.addEventListener('keydown',function(e){
+    if(!lb.classList.contains('open')) return;
+    if(e.key==='Escape') close();
+    else if(e.key==='ArrowLeft') go(-1);
+    else if(e.key==='ArrowRight') go(1);
+  });
+  // Sveip: til venstre for neste, til høyre for forrige
+  var sx=null, sy=0;
+  lb.addEventListener('touchstart',function(e){
+    if(e.touches.length!==1){ sx=null; return; }
+    var t=e.touches[0];
+    if(e.target===lbVid){ var r=lbVid.getBoundingClientRect(); if(t.clientY>r.bottom-70){ sx=null; return; } }
+    sx=t.clientX; sy=t.clientY;
+  },{passive:true});
+  lb.addEventListener('touchend',function(e){
+    if(sx===null) return;
+    var t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy; sx=null;
+    if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5) go(dx<0?1:-1);
+  },{passive:true});
 })();
 // Været i Katowice (Open-Meteo, oppdateres ved hver sidevisning og hvert 15. minutt)
 (function(){
