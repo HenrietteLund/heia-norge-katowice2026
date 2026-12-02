@@ -94,6 +94,9 @@ ol.trip li:not(:last-child)::after{content:"";position:absolute;left:14px;top:32
 .player b{display:block;font-size:15px;line-height:1.2}
 .player span{font-size:13px;color:var(--muted)}
 .player.capt{border-color:var(--accent)}
+.players:has(.fact){grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.player .fact{margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--ink)}
+.player{align-items:flex-start}
 
 /* Pakkeliste */
 .packs{list-style:none;margin:0;padding:0}
@@ -175,6 +178,9 @@ h2 .ny{vertical-align:6px}
 .cta-2{background:transparent;color:var(--accent);border:1.5px solid var(--accent);padding:9.5px 16.5px}
 .apt-photo{display:block;width:100%;padding:0;margin:14px 0 0;border:0;border-radius:10px;overflow:hidden;cursor:zoom-in;background:var(--line)}
 .apt-photo img{display:block;width:100%;height:auto}
+.places{margin:10px 0 0;padding-left:22px}
+.places li{margin:4px 0}
+.places li span{color:var(--muted)}
 .map{margin-top:14px;border-radius:10px;overflow:hidden;border:1px solid var(--line);aspect-ratio:4/3;background:var(--line)}
 .map iframe{display:block;width:100%;height:100%;border:0}
 .cta:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -220,7 +226,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
       <div class="cell"><span class="digit" id="s">–</span><small>sek</small></div>
       <div class="board-note" id="note">til avreise fra Bergen 17. desember kl. 17.30</div>
     </div>
-    <p id="updated" style="margin:12px 0 0;font-size:13px;color:#FFFFFF;opacity:.9">Sist oppdatert 29. november 2026</p>
+    <p id="updated" style="margin:12px 0 0;font-size:13px;color:#FFFFFF;opacity:.9">Sist oppdatert 2. desember 2026</p>
   </div>
 </header>
 
@@ -330,45 +336,45 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 
 <div class="view" data-view="tropp" hidden>
 <section>
-  <h2 data-id="tropp" data-ny="2026-11-24T20:35:00+01:00">Norges tropp</h2>
+  <h2 data-id="tropp-fakta" data-ny="2026-12-02T12:46:00+01:00">Norges tropp</h2>
   <p class="muted" style="margin:0 0 16px">19 spillere tatt ut av landslagssjef Ole Gustav Gjekstad. Troppen kuttes til 18 like før mesterskapet.</p>
   <div class="pos">
     <h3>Målvakter</h3>
     <div class="players">
-      <div class="player"><div><b>Silje Solberg-Østhassel</b><span>Esbjerg</span></div></div>
-      <div class="player"><div><b>Eli Marie Raasok</b><span>Storhamar</span></div></div>
-      <div class="player"><div><b>June Cecilie Krogh</b><span>Râmnicu Vâlcea</span></div></div>
+      <div class="player"><div><b>Silje Solberg-Østhassel</b><span>Esbjerg</span><p class="fact">Landslagssjefen kaller henne «vår mest rutinerte målvakt» nå som Katrine Lunde har lagt opp.</p></div></div>
+      <div class="player"><div><b>Eli Marie Raasok</b><span>Storhamar</span><p class="fact">Før EM i 2024 visste hun i flere uker at hun skulle få mesterskapsdebut, og klarte å holde det hemmelig.</p></div></div>
+      <div class="player"><div><b>June Cecilie Krogh</b><span>Râmnicu Vâlcea</span><p class="fact">Har bursdag 2. desember og fyller 23 år rett før EM-starten.</p></div></div>
     </div>
   </div>
   <div class="pos">
     <h3>Kantspillere</h3>
     <div class="players">
-      <div class="player"><div><b>Emilie Hovden</b><span>Győr</span></div></div>
-      <div class="player"><div><b>Tuva Ulsaker Høve</b><span>Râmnicu Vâlcea</span></div></div>
-      <div class="player"><div><b>Stella Waagan Kruse</b><span>Tertnes</span></div></div>
-      <div class="player"><div><b>Kristin Venn</b><span>Storhamar</span></div></div>
+      <div class="player"><div><b>Emilie Hovden</b><span>Győr</span><p class="fact">Bergenser fra Fana, 1,60 meter høy og kalt «Turbo-Emilie» etter drømmedebuten på landslaget i 2021.</p></div></div>
+      <div class="player"><div><b>Tuva Ulsaker Høve</b><span>Râmnicu Vâlcea</span><p class="fact">Spiller klubbhåndball i Romania, så gruppespillet i Cluj er nesten hjemmebane.</p></div></div>
+      <div class="player"><div><b>Stella Waagan Kruse</b><span>Tertnes</span><p class="fact">21 år og Tertnes-spiller fra Bergen. Jubelen sto i taket hos Tertnes-jentene da hun ble tatt ut.</p></div></div>
+      <div class="player"><div><b>Kristin Venn</b><span>Storhamar</span><p class="fact">Mesterskapsdebutant som 32-åring. Gjekstad spøkte med at de to debutantene på venstrekant «garantert kommer til å spille».</p></div></div>
     </div>
   </div>
   <div class="pos">
     <h3>Linjespillere</h3>
     <div class="players">
-      <div class="player"><div><b>Kari Brattset Dale</b><span>Győr</span></div></div>
-      <div class="player"><div><b>Selma Henriksen</b><span>Sola</span></div></div>
-      <div class="player"><div><b>Ane Cecilie Høgseth</b><span>Storhamar</span></div></div>
+      <div class="player"><div><b>Kari Brattset Dale</b><span>Győr</span><p class="fact">Kom tilbake i troppen i høst, og landslagssjefen kaller henne en «kulturbærer».</p></div></div>
+      <div class="player"><div><b>Selma Henriksen</b><span>Sola</span><p class="fact">Bor sammen med Frida Brandbu Andersen. Da Gjekstad ringte, satt de i sofaen og så film, og han ba om høyttaler: «Gratulerer, dere er med, begge to!»</p></div></div>
+      <div class="player"><div><b>Ane Cecilie Høgseth</b><span>Storhamar</span><p class="fact">Har bursdag 15. januar, samme dag som Deila-tvillingene.</p></div></div>
     </div>
   </div>
   <div class="pos">
     <h3>Bakspillere</h3>
     <div class="players">
-      <div class="player capt"><div><b>Henny Reistad</b><span>Esbjerg, kaptein</span></div></div>
-      <div class="player"><div><b>Frida Brandbu Andersen</b><span>Sola</span></div></div>
-      <div class="player"><div><b>Kristine Breistøl</b><span>Győr</span></div></div>
-      <div class="player"><div><b>Live Rushfeldt Deila</b><span>Esbjerg</span></div></div>
-      <div class="player"><div><b>Thale Rushfeldt Deila</b><span>Győr</span></div></div>
-      <div class="player"><div><b>Henriette Espetvedt Eggen</b><span>Esbjerg</span></div></div>
-      <div class="player"><div><b>Ingvild Kristiansen Bakkerud</b><span>Odense</span></div></div>
-      <div class="player"><div><b>Nora Mørk</b><span>Esbjerg</span></div></div>
-      <div class="player"><div><b>Mia Solberg Svele</b><span>Nykøbing Falster</span></div></div>
+      <div class="player capt"><div><b>Henny Reistad</b><span>Esbjerg, kaptein</span><p class="fact">Ble kåret til banens beste mot Nederland i oktober, men ga prisen videre til Frida Brandbu Andersen.</p></div></div>
+      <div class="player"><div><b>Frida Brandbu Andersen</b><span>Sola</span><p class="fact">Hadde bare fem landskamper da hun ble tatt ut, men Gjekstad kalte henne et «veldig naturlig» valg.</p></div></div>
+      <div class="player"><div><b>Kristine Breistøl</b><span>Győr</span><p class="fact">Over 1,90 meter høy, en av de aller høyeste i troppen, og olympisk mester fra Paris 2024.</p></div></div>
+      <div class="player"><div><b>Live Rushfeldt Deila</b><span>Esbjerg</span><p class="fact">Tvilling med Thale og datter av fotballtrener Ronny Deila.</p></div></div>
+      <div class="player"><div><b>Thale Rushfeldt Deila</b><span>Győr</span><p class="fact">Begynte å spille håndball i klubben Reistad IL, sammen med tvillingsøsteren Live.</p></div></div>
+      <div class="player"><div><b>Henriette Espetvedt Eggen</b><span>Esbjerg</span><p class="fact">Bergenser og tidligere Tertnes-spiller, og hadde ingen landskamper før hun ble tatt ut til EM. Fint fornavn har hun også.</p></div></div>
+      <div class="player"><div><b>Ingvild Kristiansen Bakkerud</b><span>Odense</span><p class="fact">Fra Kongsberg, og har også spilt sandhåndball. Der vant hun EHF Beach Handball Champions Cup i 2014.</p></div></div>
+      <div class="player"><div><b>Nora Mørk</b><span>Esbjerg</span><p class="fact">Rakk EM til tross for et lite brudd i foten i oktober.</p></div></div>
+      <div class="player"><div><b>Mia Solberg Svele</b><span>Nykøbing Falster</span><p class="fact">Datter av TV 2-ekspert Bent Svele, som selv spilte 116 landskamper for Norge.</p></div></div>
     </div>
   </div>
 </section>
@@ -401,6 +407,16 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
       <a class="cta cta-2" href="https://www.google.com/maps/dir/?api=1&amp;destination=Dyrekcyjna+10,+40-013+Katowice,+Polen" target="_blank" rel="noopener">Veibeskrivelse</a>
     </div>
     <p style="margin:14px 0 0;font-size:14px"><a href="https://www.booking.com/Share-CuLTJ9" target="_blank" rel="noopener" style="color:var(--muted)">Se leiligheten på booking.com</a></p>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <h3 style="margin:0;font-size:18px" data-id="samlet-kart" data-ny="2026-12-02T12:46:00+01:00">Samlet kart</h3>
+    <ol class="places">
+      <li><b>Leiligheten</b> <span>Dyrekcyjna 10</span></li>
+      <li><b>Julemarkedet</b> <span>Rynek, torget like ved leiligheten</span></li>
+      <li><b>Spodek Arena</b> <span>Semifinaler og finale</span></li>
+    </ol>
+    <div class="map"><iframe title="Kart med leiligheten, julemarkedet og Spodek" src="https://maps.google.com/maps?saddr=Dyrekcyjna+10%2C+40-013+Katowice&amp;daddr=Rynek%2C+Katowice+to:Spodek%2C+Aleja+Korfantego+35%2C+Katowice&amp;dirflg=w&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    <a class="cta" href="https://www.google.com/maps/dir/?api=1&amp;origin=Dyrekcyjna+10%2C+40-013+Katowice&amp;destination=Spodek%2C+Aleja+Korfantego+35%2C+Katowice&amp;waypoints=Rynek%2C+Katowice&amp;travelmode=walking" target="_blank" rel="noopener">Vis alle i Google Maps</a>
   </div>
 </section>
 </div>
