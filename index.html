@@ -179,6 +179,29 @@ h2 .ny{vertical-align:6px}
 .map iframe{display:block;width:100%;height:100%;border:0}
 .cta:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
+/* Kompakte bolker på forsiden */
+section.mini{padding-top:22px}
+section.mini h2{font-size:22px;margin-bottom:8px}
+section.mini h2::after{width:30px;height:4px;margin-top:5px}
+section.mini .panel{padding:10px 14px}
+#wx .wx-now{gap:8px}
+#wx .wx-temp{font-size:30px}
+#wx .wx-desc{font-size:16px}
+#wx .wx-meta{font-size:13px;margin:2px 0 0}
+#wx .wx-days{margin-top:8px;padding-top:8px;gap:4px}
+#wx .wx-day{font-size:12px;line-height:1.25}
+#wx .wx-day b{font-size:12px}
+#wx .wx-day .hi{font-size:16px}
+#wx .wx-src{font-size:11px;margin-top:6px}
+#wx .wx-day .ds{display:none}
+.fly p{margin:0;font-size:15px;line-height:1.4}
+.fly p + p{margin-top:6px}
+/* Diverse */
+.news-date{margin:0;font-size:13px;color:var(--muted);font-weight:600}
+.news-title{margin:2px 0 0;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:24px;font-weight:700;line-height:1.1}
+.news .ny{float:right;margin:0}
+.news + .news{margin-top:10px}
+
 footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -217,30 +240,27 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 <main class="wrap">
 <div class="view" data-view="hjem">
 
-<section id="vaer">
-  <h2 data-id="vaer" data-ny="2026-11-24T12:00:00+01:00">Været i Katowice</h2>
+<section id="diverse">
+  <h2>Diverse</h2>
+  <div class="panel news" data-id="nederland" data-ny="2026-11-29T14:56:00+01:00">
+    <p class="news-date">Lørdag 28. november</p>
+    <p class="news-title">Norge feide Nederland av banen: 41–28</p>
+    <p style="margin:6px 0 0">I siste test før EM ledet Norge allerede 20–11 til pause i Stjørdal. Kaptein Henny Reistad scoret ni mål, og kantene Tuva Ulsaker Høve og Kristin Venn fem hver. Med seieren vant Norge også ice Cup.</p>
+  </div>
+</section>
+
+<section id="vaer" class="mini">
+  <h2>Været i Katowice</h2>
   <div class="panel" id="wx" aria-live="polite">
     <p class="muted" style="margin:0" id="wxStatus">Henter været ...</p>
   </div>
 </section>
 
-<section id="fly">
-  <h2 data-id="flytider" data-ny="2026-11-24T21:13:00+01:00">Flytider</h2>
-  <div class="panel stage">
-    <h3>Utreise <span>Tor 17. desember</span></h3>
-    <div class="match"><span class="teams">Oppmøte på Flesland</span><span class="when">ca. 15.00</span></div>
-    <div class="match"><span class="teams">Fly fra Bergen</span><span class="when">17.30</span></div>
-    <div class="match"><span class="teams">Landing i Kraków</span><span class="when">19.50</span></div>
-  </div>
-  <div class="panel stage">
-    <h3>Hjemreise <span>Man 21. desember</span></h3>
-    <div class="match"><span class="teams">Fly fra Kraków</span><span class="when">20.20</span></div>
-  </div>
-</section>
-
-<section id="snart">
-  <div class="panel">
-    <p style="margin:0;font-size:19px;font-weight:600">Innimellom legges det ut mer eller mindre nyttig info her. Lenken er den samme hele tiden, bare husk å refreshe siden 🥰</p>
+<section id="fly" class="mini">
+  <h2>Flytider</h2>
+  <div class="panel fly">
+    <p><b>Ut tor 17. des:</b> Oppmøte Flesland ca. 15.00 · Fly 17.30 · Lander Kraków 19.50</p>
+    <p><b>Hjem man 21. des:</b> Fly fra Kraków 20.20</p>
   </div>
 </section>
 
@@ -584,7 +604,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
   document.querySelectorAll('[data-ny]').forEach(function(el){
     var t=Date.parse(el.getAttribute('data-ny')), key=(el.getAttribute('data-id')||'')+'@'+el.getAttribute('data-ny');
     if(!(t>base) || seen[key]) return;
-    if(el.tagName==='H3') el.insertBefore(badge(),el.querySelector('span')); else el.appendChild(badge());
+    if(el.tagName==='H3') el.insertBefore(badge(),el.querySelector('span')); else if(el.classList.contains('news')) el.insertBefore(badge(),el.firstChild); else el.appendChild(badge());
     var v=el.closest('.view'), name=v?v.getAttribute('data-view'):'hjem';
     (unseen[name]=unseen[name]||[]).push(key);
   });
