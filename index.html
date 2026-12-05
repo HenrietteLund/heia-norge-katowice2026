@@ -96,6 +96,9 @@ ol.trip li:not(:last-child)::after{content:"";position:absolute;left:14px;top:32
 .player span{font-size:13px;color:var(--muted)}
 .player.capt{border-color:var(--accent)}
 .players:has(.fact){grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.out{margin-bottom:18px;padding:12px 16px}
+.out ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.out li{margin:3px 0}
 .player .fact{margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--ink)}
 .player{align-items:flex-start}
 
@@ -209,6 +212,19 @@ section.mini .panel{padding:10px 14px}
 .news .ny{float:right;margin:0}
 .news + .news{margin-top:10px}
 
+/* Resultater og tabell */
+.score{margin-left:6px;font-weight:800;white-space:nowrap}
+.score.win{color:#1F7A3D}
+:root[data-theme="dark"] .score.win{color:#5BD08A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .score.win{color:#5BD08A}}
+.match .ny{margin-left:6px}
+.stage h3 .ny,.here h3 .ny{margin:0 6px 0 0;vertical-align:2px;color:#fff;font-weight:700}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:7px 4px;text-align:center;border-top:1px solid var(--line)}
+.tbl th{border-top:0;font-size:13px;color:var(--muted);font-weight:600}
+.tbl .l{text-align:left}
+.tbl tr.nor td{font-weight:700;background:rgba(186,12,47,.08)}
+
 footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -227,7 +243,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
       <div class="cell"><span class="digit" id="s">–</span><small>sek</small></div>
       <div class="board-note" id="note">til avreise fra Bergen 17. desember kl. 17.30</div>
     </div>
-    <p id="updated" style="margin:12px 0 0;font-size:13px;color:#FFFFFF;opacity:.9">Sist oppdatert 2. desember 2026</p>
+    <p id="updated" style="margin:12px 0 0;font-size:13px;color:#FFFFFF;opacity:.9">Sist oppdatert 6. desember 2026</p>
   </div>
 </header>
 
@@ -303,9 +319,22 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
   <h2>Kampene</h2>
   <div class="panel stage">
     <h3>Gruppe B <span>BT Arena, Cluj-Napoca, Romania</span></h3>
-    <div class="match"><span class="teams">Norge – Romania</span><span class="when">Fre 4. des, 20.00</span></div>
+    <div class="match" data-id="res-rom" data-ny="2026-12-05T23:59:00+01:00"><span class="teams">Norge – Romania <b class="score win">26–24</b></span><span class="when">Fre 4. des</span></div>
     <div class="match"><span class="teams">Norge – Sveits</span><span class="when">Søn 6. des, 20.00</span></div>
     <div class="match"><span class="teams">Nord-Makedonia – Norge</span><span class="when">Tir 8. des, 20.00</span></div>
+  </div>
+  <div class="panel stage">
+    <h3 data-id="tabell" data-ny="2026-12-05T23:59:00+01:00">Tabell gruppe B <span>etter 1. runde</span></h3>
+    <table class="tbl">
+      <thead><tr><th class="l">Lag</th><th>K</th><th>V</th><th>U</th><th>T</th><th>Mål</th><th>P</th></tr></thead>
+      <tbody>
+        <tr><td class="l">1. Sveits</td><td>1</td><td>1</td><td>0</td><td>0</td><td>30–23</td><td><b>2</b></td></tr>
+        <tr class="nor"><td class="l">2. Norge</td><td>1</td><td>1</td><td>0</td><td>0</td><td>26–24</td><td><b>2</b></td></tr>
+        <tr><td class="l">3. Romania</td><td>1</td><td>0</td><td>0</td><td>1</td><td>24–26</td><td><b>0</b></td></tr>
+        <tr><td class="l">4. Nord-Makedonia</td><td>1</td><td>0</td><td>0</td><td>1</td><td>23–30</td><td><b>0</b></td></tr>
+      </tbody>
+    </table>
+    <p class="muted" style="font-size:13px;margin:8px 0 0">De to beste går videre til hovedrunden. Henny Reistad scoret 13 mål mot Romania.</p>
   </div>
   <div class="panel stage here">
     <h3 data-id="sluttspill" data-ny="2026-11-24T12:00:00+01:00">Sluttspill <span>Spodek Arena, Katowice</span></h3>
@@ -313,7 +342,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
     <div class="match"><span class="teams">Semifinale 2</span><span class="when">Fre 18. des, 20.30</span></div>
     <div class="match"><span class="teams">Finale</span><span class="when">Søn 20. des, 18.00</span></div>
   </div>
-  <p class="muted" style="font-size:14px;margin:4px 0 0">De to beste i gruppen går videre til hovedrunden. Tider i norsk tid, sjekk endelige kamptider på eurohandball.com.</p>
+  <p class="muted" style="font-size:14px;margin:4px 0 0">Tider i norsk tid, sjekk endelige kamptider på eurohandball.com.</p>
 </section>
 </div>
 
@@ -337,14 +366,22 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 
 <div class="view" data-view="tropp" hidden>
 <section>
-  <h2 data-id="tropp-fakta" data-ny="2026-12-02T12:46:00+01:00">Norges tropp</h2>
-  <p class="muted" style="margin:0 0 16px">19 spillere tatt ut av landslagssjef Ole Gustav Gjekstad. Troppen kuttes til 18 like før mesterskapet.</p>
+  <h2 data-id="tropp-em" data-ny="2026-12-06T00:03:00+01:00">Norges tropp</h2>
+  <p class="muted" style="margin:0 0 12px">De 19 spillerne som er meldt inn til EM av landslagssjef Ole Gustav Gjekstad.</p>
+  <div class="panel out">
+    <p style="margin:0;font-weight:700">Ute av troppen</p>
+    <ul>
+      <li><b>Silje Solberg-Østhassel</b>: krystallsyke, men kan komme inn senere i mesterskapet</li>
+      <li><b>Selma Henriksen</b>: vondt i ryggen</li>
+      <li><b>Henriette Espetvedt Eggen</b>: leddbåndsskade, måtte opereres</li>
+    </ul>
+  </div>
   <div class="pos">
     <h3>Målvakter</h3>
     <div class="players">
-      <div class="player"><div><b>Silje Solberg-Østhassel</b><span>Esbjerg</span><p class="fact">Landslagssjefen kaller henne «vår mest rutinerte målvakt» nå som Katrine Lunde har lagt opp.</p></div></div>
       <div class="player"><div><b>Eli Marie Raasok</b><span>Storhamar</span><p class="fact">Før EM i 2024 visste hun i flere uker at hun skulle få mesterskapsdebut, og klarte å holde det hemmelig.</p></div></div>
-      <div class="player"><div><b>June Cecilie Krogh</b><span>Râmnicu Vâlcea</span><p class="fact">Har bursdag 2. desember og fyller 23 år rett før EM-starten.</p></div></div>
+      <div class="player"><div><b>June Cecilie Krogh</b><span>Râmnicu Vâlcea</span><p class="fact">Fylte 23 år 2. desember, to dager før EM-starten.</p></div></div>
+      <div class="player"><div><b>Rikke Marie Granlund</b><span>Sola</span><p class="fact">Hentet inn i troppen i november, og er den eldste i troppen. Hun fylte 37 år i november.</p></div></div>
     </div>
   </div>
   <div class="pos">
@@ -360,8 +397,8 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
     <h3>Linjespillere</h3>
     <div class="players">
       <div class="player"><div><b>Kari Brattset Dale</b><span>Győr</span><p class="fact">Kom tilbake i troppen i høst, og landslagssjefen kaller henne en «kulturbærer».</p></div></div>
-      <div class="player"><div><b>Selma Henriksen</b><span>Sola</span><p class="fact">Bor sammen med Frida Brandbu Andersen. Da Gjekstad ringte, satt de i sofaen og så film, og han ba om høyttaler: «Gratulerer, dere er med, begge to!»</p></div></div>
       <div class="player"><div><b>Ane Cecilie Høgseth</b><span>Storhamar</span><p class="fact">Har bursdag 15. januar, samme dag som Deila-tvillingene.</p></div></div>
+      <div class="player"><div><b>Vilde Mortensen Ingstad</b><span>Ferencváros</span><p class="fact">Satt skadet på tribunen under ice Cup, men ble meldt spilleklar dagen før EM-starten.</p></div></div>
     </div>
   </div>
   <div class="pos">
@@ -372,7 +409,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
       <div class="player"><div><b>Kristine Breistøl</b><span>Győr</span><p class="fact">Over 1,90 meter høy, en av de aller høyeste i troppen, og olympisk mester fra Paris 2024.</p></div></div>
       <div class="player"><div><b>Live Rushfeldt Deila</b><span>Esbjerg</span><p class="fact">Tvilling med Thale og datter av fotballtrener Ronny Deila.</p></div></div>
       <div class="player"><div><b>Thale Rushfeldt Deila</b><span>Győr</span><p class="fact">Begynte å spille håndball i klubben Reistad IL, sammen med tvillingsøsteren Live.</p></div></div>
-      <div class="player"><div><b>Henriette Espetvedt Eggen</b><span>Esbjerg</span><p class="fact">Bergenser og tidligere Tertnes-spiller, og hadde ingen landskamper før hun ble tatt ut til EM. Fint fornavn har hun også.</p></div></div>
+      <div class="player"><div><b>Stine Skogrand</b><span>Ikast</span><p class="fact">Bergenser som skal legge opp etter sesongen, så dette blir trolig hennes siste mesterskap. Scoret mot Romania.</p></div></div>
       <div class="player"><div><b>Ingvild Kristiansen Bakkerud</b><span>Odense</span><p class="fact">Fra Kongsberg, og har også spilt sandhåndball. Der vant hun EHF Beach Handball Champions Cup i 2014.</p></div></div>
       <div class="player"><div><b>Nora Mørk</b><span>Esbjerg</span><p class="fact">Rakk EM til tross for et lite brudd i foten i oktober.</p></div></div>
       <div class="player"><div><b>Mia Solberg Svele</b><span>Nykøbing Falster</span><p class="fact">Datter av TV 2-ekspert Bent Svele, som selv spilte 116 landskamper for Norge.</p></div></div>
@@ -622,7 +659,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
   document.querySelectorAll('[data-ny]').forEach(function(el){
     var t=Date.parse(el.getAttribute('data-ny')), key=(el.getAttribute('data-id')||'')+'@'+el.getAttribute('data-ny');
     if(!(t>base) || seen[key]) return;
-    if(el.tagName==='H3') el.insertBefore(badge(),el.querySelector('span')); else if(el.classList.contains('news')) el.insertBefore(badge(),el.firstChild); else el.appendChild(badge());
+    if(el.tagName==='H3') el.insertBefore(badge(),el.querySelector('span')); else if(el.classList.contains('news')) el.insertBefore(badge(),el.firstChild); else if(el.classList.contains('match')) el.querySelector('.teams').appendChild(badge()); else el.appendChild(badge());
     var v=el.closest('.view'), name=v?v.getAttribute('data-view'):'hjem';
     (unseen[name]=unseen[name]||[]).push(key);
   });
