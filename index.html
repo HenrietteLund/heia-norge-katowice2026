@@ -226,6 +226,19 @@ section.mini .panel{padding:10px 14px}
 .tbl .l{text-align:left}
 .tbl tr.nor td{font-weight:700;background:rgba(186,12,47,.08)}
 
+/* Valutakalkulator */
+.calc-title{margin:0;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:22px;font-weight:700;line-height:1.1}
+.calc-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+.calc-in{flex:1;min-width:0;display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+.calc-in:focus-within{border-color:var(--accent)}
+.calc-in input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:22px;font-weight:700;padding:8px 0;outline:none}
+.calc-in span{color:var(--muted);font-weight:600}
+.calc-eq{color:var(--muted);font-size:20px}
+.calc-out{flex:1;margin:0;font-size:18px;white-space:nowrap}
+.calc-out b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:30px;color:var(--accent)}
+.calc-quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.calc-quick button{margin:0;padding:6px 12px;border-radius:999px;font-size:14px}
+
 footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -296,9 +309,17 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 </section>
 
 <section id="valuta">
-  <div class="panel" style="padding:12px 16px">
-    <p style="margin:0;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:22px;font-weight:700;line-height:1.1">1 złoty ≈ 2,41 kroner</p>
-    <p class="muted" style="margin:4px 0 0;font-size:13px">10 złoty ≈ 24 kr og 100 złoty ≈ 241 kr. Kurs per 24. november 2026.</p>
+  <div class="panel calc" style="padding:12px 16px">
+    <p class="calc-title" data-id="kalkulator" data-ny="2026-12-06T13:47:00+01:00">Valutakalkulator</p>
+    <div class="calc-row">
+      <label class="calc-in"><input id="pln" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Beløp i złoty"><span>zł</span></label>
+      <span class="calc-eq">=</span>
+      <p class="calc-out"><b id="nok">0</b> kr</p>
+    </div>
+    <div class="calc-quick">
+      <button type="button" data-v="10">10 zł</button><button type="button" data-v="50">50 zł</button><button type="button" data-v="100">100 zł</button><button type="button" data-v="200">200 zł</button>
+    </div>
+    <p class="muted" id="rateNote" style="margin:8px 0 0;font-size:13px">1 złoty ≈ 2,41 kr. Kurs per 24. november 2026.</p>
   </div>
 </section>
 
@@ -651,6 +672,28 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
   load();
   setInterval(load,15*60*1000);
 })();
+// Valutakalkulator: złoty til kroner (prøver dagens kurs, ellers fast kurs)
+(function(){
+  var inp=document.getElementById('pln'); if(!inp) return;
+  var out=document.getElementById('nok'), note=document.getElementById('rateNote'), rate=2.41;
+  function fmt(n,dec){ return n.toLocaleString('nb-NO',{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
+  function calc(){
+    var v=parseFloat(inp.value.replace(/\s/g,'').replace(',','.'));
+    out.textContent = isFinite(v) && v>0 ? fmt(v*rate, v*rate<100?2:0) : '0';
+  }
+  inp.addEventListener('input',calc);
+  document.querySelectorAll('.calc-quick button').forEach(function(b){
+    b.addEventListener('click',function(){ inp.value=b.getAttribute('data-v'); calc(); });
+  });
+  fetch('https://api.frankfurter.app/latest?from=PLN&to=NOK')
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(d){
+      var r=d&&d.rates&&d.rates.NOK; if(!(r>1&&r<5)) return;
+      rate=r; var p=(d.date||'').split('-');
+      note.textContent='1 złoty ≈ '+fmt(r,2)+' kr. Dagens kurs'+(p.length===3?' per '+(+p[2])+'.'+(+p[1])+'.':'')+' fra Den europeiske sentralbanken.';
+      calc();
+    }).catch(function(){});
+})();
 // Ny-merker: det som er lagt ut etter første besøk, og som du ikke har sett ennå.
 // Merket forsvinner når du har åpnet siden (fanen) der det ligger.
 (function(){
@@ -667,7 +710,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
   document.querySelectorAll('[data-ny]').forEach(function(el){
     var t=Date.parse(el.getAttribute('data-ny')), key=(el.getAttribute('data-id')||'')+'@'+el.getAttribute('data-ny');
     if(!(t>base) || seen[key]) return;
-    if(el.tagName==='H3') el.insertBefore(badge(),el.querySelector('span')); else if(el.classList.contains('news')) el.insertBefore(badge(),el.firstChild); else if(el.classList.contains('match')) el.querySelector('.teams').appendChild(badge()); else el.appendChild(badge());
+    if(el.tagName==='H3') el.insertBefore(badge(),el.querySelector('span')); else if(el.classList.contains('news')) el.insertBefore(badge(),el.firstChild); else if(el.classList.contains('match')) el.querySelector('.teams').appendChild(badge()); else if(el.classList.contains('calc-title')) el.appendChild(badge()); else el.appendChild(badge());
     var v=el.closest('.view'), name=v?v.getAttribute('data-view'):'hjem';
     (unseen[name]=unseen[name]||[]).push(key);
   });
