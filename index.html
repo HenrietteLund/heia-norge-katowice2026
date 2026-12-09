@@ -206,6 +206,10 @@ section.mini .panel{padding:10px 14px}
 #wx .wx-day .ds{display:none}
 .fly p{margin:0;font-size:15px;line-height:1.4}
 .fly p + p{margin-top:6px}
+.fly .uber{border-top:1px solid var(--line);padding-top:6px}
+.poster{position:relative;display:block;width:100%;padding:0;margin:10px 0 0;border:0;border-radius:12px;overflow:hidden;cursor:zoom-in;background:var(--line)}
+.poster img{display:block;width:100%;height:auto}
+.poster .ny{position:absolute;top:10px;right:10px;margin:0}
 /* Diverse */
 .news-date{margin:0;font-size:13px;color:var(--muted);font-weight:600}
 .news-title{margin:2px 0 0;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:24px;font-weight:700;line-height:1.1}
@@ -286,7 +290,9 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
   <div class="panel fly">
     <p><b>Ut tor 17. des:</b> Oppmøte Flesland ca. 15.00 · Fly 17.30 · Lander Kraków 19.50</p>
     <p><b>Hjem man 21. des:</b> Fly fra Kraków 20.20</p>
+    <p class="uber" data-id="uber" data-ny="2026-12-09T14:15:00+01:00">Fra Kraków til Katowice tar vi Uber, ca. 1–1,5 time. Reiselederen har lastet ned appen, så alt er klart!</p>
   </div>
+  <button type="button" class="zoom poster" data-id="plakat" data-ny="2026-12-09T14:15:00+01:00"><img src="naa-naermer-det-seg.jpg" alt="Henriette og Monica i Norge-drakt med flagg, julelys og champagne: Nå nærmer det seg!" loading="lazy"></button>
 </section>
 
 <section id="diverse">
@@ -700,7 +706,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
   document.querySelectorAll('[data-ny]').forEach(function(el){
     var t=Date.parse(el.getAttribute('data-ny')), key=(el.getAttribute('data-id')||'')+'@'+el.getAttribute('data-ny');
     if(!(t>base) || seen[key]) return;
-    if(el.tagName==='H3') el.insertBefore(badge(),el.querySelector('span')); else if(el.classList.contains('news')) el.insertBefore(badge(),el.firstChild); else if(el.classList.contains('match')) el.querySelector('.teams').appendChild(badge()); else if(el.classList.contains('calc-title')) el.appendChild(badge()); else el.appendChild(badge());
+    if(el.tagName==='H3') el.insertBefore(badge(),el.querySelector('span')); else if(el.classList.contains('news')) el.insertBefore(badge(),el.firstChild); else if(el.classList.contains('match')) el.querySelector('.teams').appendChild(badge()); else if(el.classList.contains('calc-title')) el.appendChild(badge()); else if(el.classList.contains('uber')) el.appendChild(badge()); else el.appendChild(badge());
     var v=el.closest('.view'), name=v?v.getAttribute('data-view'):'hjem';
     (unseen[name]=unseen[name]||[]).push(key);
   });
