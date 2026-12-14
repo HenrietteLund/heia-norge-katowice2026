@@ -203,7 +203,7 @@ section.mini .panel{padding:10px 14px}
 #wx .wx-day b{font-size:12px}
 #wx .wx-day .hi{font-size:16px}
 #wx .wx-src{font-size:11px;margin-top:6px}
-#wx .wx-day .ds{display:none}
+#wx .wx-day .ds{font-size:11px;line-height:1.2;margin-top:2px}
 .fly p{margin:0;font-size:15px;line-height:1.4}
 .fly p + p{margin-top:6px}
 .fly .uber{border-top:1px solid var(--line);padding-top:6px}
@@ -388,6 +388,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 
 <section id="vaer" class="mini">
   <h2>Været i Katowice</h2>
+  <p class="muted" style="margin:-4px 0 8px;font-size:14px" data-id="vaer-tur" data-ny="2026-12-14T18:11:00+01:00">Nå, og værmeldingen for turen 17.–21. desember</p>
   <div class="panel" id="wx" aria-live="polite">
     <p class="muted" style="margin:0" id="wxStatus">Henter været ...</p>
   </div>
@@ -698,7 +699,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
   var URL='https://api.open-meteo.com/v1/forecast?latitude=50.2649&longitude=19.0238'+
     '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m'+
     '&daily=weather_code,temperature_2m_max,temperature_2m_min'+
-    '&timezone=Europe%2FWarsaw&forecast_days=5&wind_speed_unit=ms';
+    '&timezone=Europe%2FWarsaw&start_date=2026-12-17&end_date=2026-12-21&wind_speed_unit=ms';
   function desc(c){
     if(c===0) return 'Klarvær';
     if(c===1) return 'Lettskyet';
@@ -728,7 +729,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
     for(var i=0;i<dl.time.length;i++){
       var p=dl.time[i].split('-'), dt=new Date(+p[0],+p[1]-1,+p[2]);
       var day=el('div','wx-day');
-      day.appendChild(el('b',null,i===0?'I dag':DAYS[dt.getDay()]));
+      day.appendChild(el('b',null,DAYS[dt.getDay()]+' '+dt.getDate()+'.'));
       day.appendChild(el('span','hi',r(dl.temperature_2m_max[i])));
       day.appendChild(el('span','lo',r(dl.temperature_2m_min[i])));
       day.appendChild(el('div','ds',desc(dl.weather_code[i])));
