@@ -175,6 +175,8 @@ h2 .ny{vertical-align:6px}
 .back{display:block;max-width:640px;margin:0 auto;padding:0 20px;color:var(--accent);font-weight:700;font-size:17px;text-decoration:none}
 .back:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .tabs[hidden]{display:none}
+.sub-tab{position:relative}
+.sub-tab .ny{position:absolute;top:-9px;right:-6px;margin:0;border:2px solid var(--bg)}
 
 /* Leiligheten */
 .cta{display:inline-block;margin-top:14px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:11px 18px}
@@ -346,18 +348,17 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 </header>
 
 <div class="back-bar" id="backBar" hidden>
-  <a href="#hjem" class="back">&#8249; Tilbake til forsiden</a>
+  <a href="#hjem" class="back" id="backLink">&#8249; Tilbake til forsiden</a>
 </div>
 
 <nav class="tabs" id="tabs" aria-label="Sider">
-  <a href="#bilder" data-tab="bilder">Bilder</a>
+  <a href="#okonomi" data-tab="okonomi">Økonomi</a>
   <a href="#kampene" data-tab="kampene">Kampene</a>
   <a href="#billetter" data-tab="billetter">Billetter</a>
-  <a href="#tropp" data-tab="tropp">Norges tropp</a>
   <a href="#pakkeliste" data-tab="pakkeliste">Pakkeliste</a>
   <a href="#leiligheten" data-tab="leiligheten">Leiligheten</a>
   <a href="#mat" data-tab="mat">Mat</a>
-  <a href="#okonomi" data-tab="okonomi">Økonomi</a>
+  <a href="#bilder" data-tab="bilder">Bilder</a>
 </nav>
 
 <main class="wrap">
@@ -484,6 +485,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 <div class="view" data-view="kampene" hidden>
 <section>
   <h2>Kampene</h2>
+  <div class="cta-row" style="margin:-4px 0 16px"><a class="cta cta-2 sub-tab" href="#tropp" data-tab="tropp" style="margin-top:0">Norges tropp &#8250;</a></div>
   <div class="panel news" data-id="gruppevinner" data-ny="2026-12-16T09:10:00+01:00">
     <p class="news-date">Onsdag 16. desember</p>
     <p class="news-title">Gruppevinner! Nå venter Spodek</p>
@@ -666,7 +668,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 <div class="view" data-view="okonomi" hidden>
 <section>
   <h2>Økonomi</h2>
-  <div class="panel news" data-id="okonomi" data-ny="2026-12-16T11:30:00+01:00">
+  <div class="panel news" data-id="okonomi" data-ny="2026-12-16T09:45:00+01:00">
     <p class="news-date">Reisekassa</p>
     <p class="news-title">Alt er betalt før vi reiser!</p>
     <p style="margin:6px 0 0">Fly, kampbilletter og overnatting er betalt. I tillegg har vi 75 000 kr på kontoen vår til resten av turen.</p>
@@ -983,8 +985,9 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
     var name=current();
     (unseen[name]||[]).forEach(function(k){ seen[k]=1; });
     if(unseen[name]){ delete unseen[name]; save(); }
-    document.querySelectorAll('.tabs a').forEach(function(a){
-      var has=!!unseen[a.getAttribute('data-tab')], b=a.querySelector('.ny');
+    var under={kampene:['tropp']};
+    document.querySelectorAll('.tabs a, a.sub-tab').forEach(function(a){
+      var n=a.getAttribute('data-tab'), has=!!unseen[n]||(under[n]||[]).some(function(c){ return !!unseen[c]; }), b=a.querySelector('.ny');
       if(has&&!b) a.appendChild(badge()); else if(!has&&b) b.remove();
     });
   }
@@ -1002,6 +1005,8 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
     tabs.forEach(function(t){ if(t.getAttribute('data-tab')===name) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current'); });
     var home=name==='hjem';
     nav.hidden=!home; bar.hidden=home;
+    var bl=document.getElementById('backLink'), sub=name==='tropp';
+    bl.setAttribute('href',sub?'#kampene':'#hjem'); bl.innerHTML=sub?'&#8249; Tilbake til Kampene':'&#8249; Tilbake til forsiden';
     if(!first){
       var top=(home?nav:bar).getBoundingClientRect().top+window.scrollY-(home?8:0);
       if(window.scrollY>top||!home) window.scrollTo(0,top);
