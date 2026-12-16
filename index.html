@@ -354,7 +354,6 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 <nav class="tabs" id="tabs" aria-label="Sider">
   <a href="#okonomi" data-tab="okonomi">Økonomi</a>
   <a href="#kampene" data-tab="kampene">Kampene</a>
-  <a href="#billetter" data-tab="billetter">Billetter</a>
   <a href="#pakkeliste" data-tab="pakkeliste">Pakkeliste</a>
   <a href="#leiligheten" data-tab="leiligheten">Leiligheten</a>
   <a href="#mat" data-tab="mat">Mat</a>
@@ -485,7 +484,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 <div class="view" data-view="kampene" hidden>
 <section>
   <h2>Kampene</h2>
-  <div class="cta-row" style="margin:-4px 0 16px"><a class="cta cta-2 sub-tab" href="#tropp" data-tab="tropp" style="margin-top:0">Norges tropp &#8250;</a></div>
+  <div class="cta-row" style="margin:-4px 0 16px"><a class="cta cta-2 sub-tab" href="#billetter" data-tab="billetter" style="margin-top:0">Billetter &#8250;</a><a class="cta cta-2 sub-tab" href="#tropp" data-tab="tropp" style="margin-top:0">Norges tropp &#8250;</a></div>
   <div class="panel news" data-id="gruppevinner" data-ny="2026-12-16T09:10:00+01:00">
     <p class="news-date">Onsdag 16. desember</p>
     <p class="news-title">Gruppevinner! Nå venter Spodek</p>
@@ -985,7 +984,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
     var name=current();
     (unseen[name]||[]).forEach(function(k){ seen[k]=1; });
     if(unseen[name]){ delete unseen[name]; save(); }
-    var under={kampene:['tropp']};
+    var under={kampene:['tropp','billetter']};
     document.querySelectorAll('.tabs a, a.sub-tab').forEach(function(a){
       var n=a.getAttribute('data-tab'), has=!!unseen[n]||(under[n]||[]).some(function(c){ return !!unseen[c]; }), b=a.querySelector('.ny');
       if(has&&!b) a.appendChild(badge()); else if(!has&&b) b.remove();
@@ -1005,7 +1004,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
     tabs.forEach(function(t){ if(t.getAttribute('data-tab')===name) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current'); });
     var home=name==='hjem';
     nav.hidden=!home; bar.hidden=home;
-    var bl=document.getElementById('backLink'), sub=name==='tropp';
+    var bl=document.getElementById('backLink'), sub=name==='tropp'||name==='billetter';
     bl.setAttribute('href',sub?'#kampene':'#hjem'); bl.innerHTML=sub?'&#8249; Tilbake til Kampene':'&#8249; Tilbake til forsiden';
     if(!first){
       var top=(home?nav:bar).getBoundingClientRect().top+window.scrollY-(home?8:0);
