@@ -321,6 +321,23 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 .oko-undo button{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:9px 14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
 .oko-empty{color:var(--muted,#5b6478);margin:6px 0 0}
 @media (prefers-reduced-motion:reduce){.coin,.jar.shake,.oko-list li.new{animation:none}.coin{display:none}}
+/* Kommentarer */
+.komm-form{display:grid;gap:10px}
+.komm-form label{font-size:14px;font-weight:700;color:var(--ink);display:block;margin-bottom:4px}
+.komm-form input,.komm-form textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:17px;background:#fff;color:var(--navy)}
+.komm-form textarea{min-height:96px;resize:vertical}
+.komm-form input:focus,.komm-form textarea:focus{outline:none;border-color:var(--red)}
+.komm-form button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:12px 18px;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+.komm-list{list-style:none;margin:0;padding:0}
+.komm-list li{padding:12px 0;border-bottom:1px solid var(--line)}
+.komm-list li:last-child{border-bottom:0}
+.komm-list li.new{animation:okoIn .5s}
+.komm-hode{display:flex;align-items:baseline;gap:8px}
+.komm-hode b{color:var(--navy)}
+.komm-hode small{color:var(--muted,#5b6478);font-size:13px;flex:1}
+.komm-hode button{border:0;background:transparent;color:var(--muted,#5b6478);font-size:22px;line-height:1;padding:0 4px;cursor:pointer}
+.komm-list p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tabs .ny-k{position:absolute;top:-8px;right:-4px;margin:0;border:2px solid var(--bg)}
 </style>
 </head>
 <body>
@@ -358,6 +375,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
   <a href="#leiligheten" data-tab="leiligheten">Leiligheten</a>
   <a href="#mat" data-tab="mat">Mat</a>
   <a href="#bilder" data-tab="bilder">Bilder</a>
+  <a href="#kommentarer" data-tab="kommentarer">Kommentarer</a>
 </nav>
 
 <main class="wrap">
@@ -730,6 +748,26 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
   </div>
 </section>
 </div>
+<div class="view" data-view="kommentarer" hidden>
+<section>
+  <h2>Kommentarer</h2>
+  <div class="panel">
+    <p style="margin:0 0 12px">Skriv en hilsen, et tips eller hva du gleder deg mest til!</p>
+    <form class="komm-form" id="kommForm" autocomplete="off">
+      <div><label for="kommNavn">Navn</label><input id="kommNavn" type="text" maxlength="30" placeholder="Ditt navn"></div>
+      <div><label for="kommTekst">Kommentar</label><textarea id="kommTekst" maxlength="500" placeholder="Skriv her …" required></textarea></div>
+      <button type="submit">Send kommentar</button>
+    </form>
+    <p class="oko-hint" id="kommStatus" style="margin-top:8px"></p>
+  </div>
+</section>
+<section>
+  <div class="panel">
+    <ul class="komm-list" id="kommList"></ul>
+    <p class="oko-empty" id="kommEmpty">Ingen kommentarer ennå. Bli den første!</p>
+  </div>
+</section>
+</div>
 </main>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Bilde">
@@ -986,7 +1024,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
     if(unseen[name]){ delete unseen[name]; save(); }
     var under={kampene:['tropp','billetter']};
     document.querySelectorAll('.tabs a, a.sub-tab').forEach(function(a){
-      var n=a.getAttribute('data-tab'), has=!!unseen[n]||(under[n]||[]).some(function(c){ return !!unseen[c]; }), b=a.querySelector('.ny');
+      var n=a.getAttribute('data-tab'), has=!!unseen[n]||(under[n]||[]).some(function(c){ return !!unseen[c]; }), b=a.querySelector('.ny:not(.ny-k)');
       if(has&&!b) a.appendChild(badge()); else if(!has&&b) b.remove();
     });
   }
@@ -1019,7 +1057,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 (function(){
   var form=document.getElementById('okoForm'); if(!form) return;
   // Lenken til Google-regnearket (Apps Script). Tom = utgiftene lagres bare på denne telefonen.
-  var SKRIPT='https://script.google.com/macros/s/AKfycbxaaraYOHJdWGEAOTUJbQLSQIv2j2fOPtg2ntWf9dYZyZ0UJNY_vJC5Yfd7xGfYcTqzFQ/exec';
+  var SKRIPT=window.EM_SKRIPT='https://script.google.com/macros/s/AKfycbxaaraYOHJdWGEAOTUJbQLSQIv2j2fOPtg2ntWf9dYZyZ0UJNY_vJC5Yfd7xGfYcTqzFQ/exec';
   var START=75000, FELLES=!!SKRIPT, KEY=FELLES?'em2026-okonomi-felles':'em2026-okonomi', KODEKEY='em2026-kassekode', items=[];
   try{ items=JSON.parse(localStorage.getItem(KEY)||'[]')||[]; }catch(e){ items=[]; }
   var sumEl=document.getElementById('okoSum'), ofEl=document.getElementById('okoOf'), bar=document.getElementById('okoBar'),
@@ -1084,7 +1122,6 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
       var a=document.createElement('span'); a.className='a'; a.textContent='–'+fmt(it.kr)+' kr';
       var x=document.createElement('button'); x.type='button'; x.setAttribute('aria-label','Slett '+(it.what||'utgift')); x.innerHTML='&times;';
       x.addEventListener('click',function(){
-        if(FELLES&&!kode()){ kodeWrap.hidden=false; status('Skriv inn kassekoden først.'); kodeIn.focus(); return; }
         var fjern=function(){ items=items.filter(function(o){ return o.id!==it.id; }); save(); update(); };
         var legg=function(){ items.push(it); save(); update(); };
         fjern(); send({handling:'slett',id:it.id},legg);
@@ -1132,7 +1169,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
       .catch(function(){ angre(); undoBox.hidden=true; status('Fikk ikke lagret. Sjekk nettet og prøv igjen.'); });
   }
   if(FELLES){
-    kodeWrap.hidden=!!kode();
+    kodeWrap.hidden=true;
     status('Henter fra regnearket …');
     window.addEventListener('hashchange',function(){ if(location.hash==='#okonomi') hent(); });
     document.addEventListener('visibilitychange',function(){ if(!document.hidden&&location.hash==='#okonomi') hent(); });
@@ -1142,7 +1179,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
     e.preventDefault();
     var v=parseFloat(amt.value.replace(/\s/g,'').replace(',','.'));
     if(!(v>0)){ amt.focus(); return; }
-    if(FELLES&&!kode()){ var k=kodeIn.value.trim(); if(!k){ kodeWrap.hidden=false; status('Skriv inn kassekoden (bare første gang).'); kodeIn.focus(); return; } setKode(k); }
+    if(FELLES&&!kodeWrap.hidden){ var k=kodeIn.value.trim(); if(!k){ status('Skriv inn kassekoden.'); kodeIn.focus(); return; } setKode(k); }
     var zl=cur.value==='zl', kr=zl?v*(window.emRate||2.41):v, d=new Date();
     var it={id:String(Date.now()),what:what.value.trim(),kr:Math.round(kr*100)/100,zl:zl?v:0,dato:d.getDate()+'.'+(d.getMonth()+1)+'. kl. '+('0'+d.getHours()).slice(-2)+'.'+('0'+d.getMinutes()).slice(-2)};
     var fjern=function(){ items=items.filter(function(o){ return o.id!==it.id; }); save(); update(); };
@@ -1152,9 +1189,88 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
     update(it.id);
     send({handling:'legg',item:it},fjern);
     setUndo('Trukket fra: '+(it.what||'Utgift')+' ('+fmt(it.kr)+' kr)',function(){ fjern(); send({handling:'slett',id:it.id},legg); });
-    form.reset(); what.blur(); amt.blur(); if(kode()) kodeWrap.hidden=true;
+    form.reset(); what.blur(); amt.blur();
   });
   update(); hent();
+})();
+// Kommentarer: lagres i det felles regnearket
+(function(){
+  var form=document.getElementById('kommForm'), SKRIPT=window.EM_SKRIPT; if(!form||!SKRIPT) return;
+  var list=document.getElementById('kommList'), empty=document.getElementById('kommEmpty'), statusEl=document.getElementById('kommStatus'),
+      navn=document.getElementById('kommNavn'), tekst=document.getElementById('kommTekst'),
+      tab=document.querySelector('.tabs a[data-tab="kommentarer"]'), items=[], henter=false;
+  var CACHE='em2026-komm', MINE='em2026-komm-mine', SETT='em2026-komm-sett', NAVN='em2026-komm-navn';
+  function get(k,d){ try{ var v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }
+  function set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  var mine=get(MINE,{}); items=get(CACHE,[]); navn.value=get(NAVN,'');
+  var sett=get(SETT,null); if(sett==null){ sett=Date.now(); set(SETT,sett); }
+  function kode(){ try{ return localStorage.getItem('em2026-kassekode')||''; }catch(e){ return ''; } }
+  function her(){ return location.hash==='#kommentarer'; }
+  function klokke(){ var d=new Date(); return ('0'+d.getHours()).slice(-2)+'.'+('0'+d.getMinutes()).slice(-2); }
+  function merke(){
+    var nye=items.some(function(k){ return +k.id>sett && !mine[k.id]; }), b=tab&&tab.querySelector('.ny-k');
+    if(her()){ var maks=items.reduce(function(m,k){ return Math.max(m,+k.id); },sett); if(maks>sett){ sett=maks; set(SETT,sett); } nye=false; }
+    if(!tab) return;
+    if(nye&&!b){ b=document.createElement('span'); b.className='ny ny-k'; b.textContent='Ny'; tab.appendChild(b); }
+    else if(!nye&&b) b.remove();
+  }
+  function render(newId){
+    items.sort(function(a,b){ return (+b.id)-(+a.id); });
+    list.innerHTML='';
+    items.forEach(function(k){
+      var li=document.createElement('li'); if(k.id===newId) li.className='new';
+      var h=document.createElement('div'); h.className='komm-hode';
+      var b=document.createElement('b'); b.textContent=k.navn||'Anonym';
+      var sm=document.createElement('small'); sm.textContent=k.dato;
+      h.appendChild(b); h.appendChild(sm);
+      if(mine[k.id]||kode()){
+        var x=document.createElement('button'); x.type='button'; x.setAttribute('aria-label','Slett kommentar'); x.innerHTML='&times;';
+        x.addEventListener('click',function(){
+          if(!window.confirm('Slette kommentaren?')) return;
+          items=items.filter(function(o){ return o.id!==k.id; }); render();
+          send({handling:'slett-kommentar',id:k.id,nokkel:mine[k.id]||'',kode:kode()});
+        });
+        h.appendChild(x);
+      }
+      var p=document.createElement('p'); p.textContent=k.tekst;
+      li.appendChild(h); li.appendChild(p); list.appendChild(li);
+    });
+    empty.hidden=items.length>0;
+  }
+  function fraServer(l,newId){
+    items=(l||[]).map(function(o){ return {id:String(o.id),navn:o.navn||'',tekst:o.tekst||'',dato:o.dato||''}; });
+    set(CACHE,items); render(newId); merke(); statusEl.textContent='Oppdatert kl. '+klokke();
+  }
+  function hent(){
+    if(henter) return; henter=true;
+    fetch(SKRIPT+'?hva=kommentarer&t='+Date.now())
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if(d&&d.ok) fraServer(d.items); else throw 0; })
+      .catch(function(){ if(her()) statusEl.textContent='Fikk ikke kontakt. Prøv igjen litt senere.'; })
+      .then(function(){ henter=false; });
+  }
+  function send(body,newId,feil){
+    statusEl.textContent='Sender …';
+    return fetch(SKRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if(d&&d.ok) fraServer(d.items,newId); else throw 0; })
+      .catch(function(){ if(feil) feil(); statusEl.textContent='Fikk ikke sendt. Sjekk nettet og prøv igjen.'; hent(); });
+  }
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var t=tekst.value.trim(); if(!t){ tekst.focus(); return; }
+    var n=navn.value.trim(); set(NAVN,n);
+    var d=new Date(), id=String(Date.now()), nokkel=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
+    var k={id:id,navn:n,tekst:t,dato:d.getDate()+'.'+(d.getMonth()+1)+'. kl. '+klokke(),nokkel:nokkel};
+    mine[id]=nokkel; set(MINE,mine);
+    items.push({id:id,navn:n,tekst:t,dato:k.dato}); render(id);
+    var gammel=t; tekst.value=''; tekst.blur();
+    send({handling:'kommentar',item:k},id,function(){ items=items.filter(function(o){ return o.id!==id; }); render(); tekst.value=gammel; });
+  });
+  render(); merke(); hent();
+  window.addEventListener('hashchange',function(){ if(her()){ merke(); hent(); } });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) hent(); });
+  setInterval(function(){ if(!document.hidden&&her()) hent(); },30000);
 })();
 </script>
 </body>
