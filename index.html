@@ -714,8 +714,10 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
         <div class="oko-amt"><input id="okoAmt" type="text" inputmode="decimal" placeholder="0" required><select id="okoCur" aria-label="Valuta"><option value="kr">kr</option><option value="zl">zł</option></select></div>
         <p class="oko-hint" id="okoHint">Velg zł hvis du betalte i złoty, så regnes det om til kroner.</p>
       </div>
+      <div id="okoKodeWrap" hidden><label for="okoKode">Kassekode</label><input id="okoKode" type="password" autocomplete="off" placeholder="Skrives bare inn første gang"></div>
       <button type="submit">Trekk fra kontoen</button>
     </form>
+    <p class="oko-hint" id="okoStatus" style="margin-top:8px"></p>
     <div class="oko-undo" id="okoUndo" hidden><span id="okoUndoTxt"></span><button type="button" id="okoUndoBtn">Angre</button></div>
   </div>
 </section>
@@ -1012,7 +1014,9 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 // Økonomi: 75 000 kr på kontoen, utgifter trekkes fra
 (function(){
   var form=document.getElementById('okoForm'); if(!form) return;
-  var START=75000, KEY='em2026-okonomi', items=[];
+  // Lenken til Google-regnearket (Apps Script). Tom = utgiftene lagres bare på denne telefonen.
+  var SKRIPT='https://script.google.com/macros/s/AKfycbxaaraYOHJdWGEAOTUJbQLSQIv2j2fOPtg2ntWf9dYZyZ0UJNY_vJC5Yfd7xGfYcTqzFQ/exec';
+  var START=75000, FELLES=!!SKRIPT, KEY=FELLES?'em2026-okonomi-felles':'em2026-okonomi', KODEKEY='em2026-kassekode', items=[];
   try{ items=JSON.parse(localStorage.getItem(KEY)||'[]')||[]; }catch(e){ items=[]; }
   var sumEl=document.getElementById('okoSum'), ofEl=document.getElementById('okoOf'), bar=document.getElementById('okoBar'),
       msg=document.getElementById('okoMsg'), list=document.getElementById('okoList'), empty=document.getElementById('okoEmpty'),
@@ -1021,6 +1025,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
   var shown=null, raf=0;
   function fmt(n){ return Math.round(n).toLocaleString('nb-NO'); }
   function save(){ try{ localStorage.setItem(KEY,JSON.stringify(items)); }catch(e){} }
+  function sortItems(){ items.sort(function(a,b){ return (+a.id)-(+b.id); }); }
   function used(){ return items.reduce(function(a,b){ return a+b.kr; },0); }
   function message(left){
     var p=left/START;
@@ -1075,9 +1080,11 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
       var a=document.createElement('span'); a.className='a'; a.textContent='–'+fmt(it.kr)+' kr';
       var x=document.createElement('button'); x.type='button'; x.setAttribute('aria-label','Slett '+(it.what||'utgift')); x.innerHTML='&times;';
       x.addEventListener('click',function(){
-        var idx=items.indexOf(it);
-        items=items.filter(function(o){ return o.id!==it.id; }); save(); update();
-        setUndo('Slettet: '+(it.what||'Utgift')+' ('+fmt(it.kr)+' kr)',function(){ items.splice(idx,0,it); save(); update(); });
+        if(FELLES&&!kode()){ kodeWrap.hidden=false; status('Skriv inn kassekoden først.'); kodeIn.focus(); return; }
+        var fjern=function(){ items=items.filter(function(o){ return o.id!==it.id; }); save(); update(); };
+        var legg=function(){ items.push(it); save(); update(); };
+        fjern(); send({handling:'slett',id:it.id},legg);
+        setUndo('Slettet: '+(it.what||'Utgift')+' ('+fmt(it.kr)+' kr)',function(){ legg(); send({handling:'legg',item:it},fjern); });
       });
       li.appendChild(t); li.appendChild(a); li.appendChild(x); list.appendChild(li);
     });
@@ -1089,20 +1096,61 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
     if(undoFn){ var f=undoFn; undoFn=null; f(); }
     undoBox.hidden=true;
   });
-  function update(newId){ var left=START-used(); render(newId); setLevel(left); countTo(left); }
+  function update(newId){ sortItems(); var left=START-used(); render(newId); setLevel(left); countTo(left); }
+  var statusEl=document.getElementById('okoStatus'), kodeWrap=document.getElementById('okoKodeWrap'), kodeIn=document.getElementById('okoKode');
+  function kode(){ try{ return localStorage.getItem(KODEKEY)||''; }catch(e){ return ''; } }
+  function setKode(k){ try{ if(k) localStorage.setItem(KODEKEY,k); else localStorage.removeItem(KODEKEY); }catch(e){} }
+  function klokke(){ var d=new Date(); return ('0'+d.getHours()).slice(-2)+'.'+('0'+d.getMinutes()).slice(-2); }
+  function status(t){ statusEl.textContent=t; }
+  function fraServer(list){
+    items=(list||[]).map(function(o){ return {id:String(o.id),what:o.what||'',kr:+o.kr||0,zl:+o.zl||0,dato:o.dato||''}; });
+    save(); update(); status('Felles med Monica · oppdatert kl. '+klokke());
+  }
+  var henter=false;
+  function hent(){
+    if(!FELLES||henter) return; henter=true;
+    fetch(SKRIPT+(SKRIPT.indexOf('?')<0?'?':'&')+'t='+Date.now())
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if(d&&d.ok) fraServer(d.items); else throw 0; })
+      .catch(function(){ status('Fikk ikke kontakt med regnearket. Viser sist lagrede tall.'); })
+      .then(function(){ henter=false; });
+  }
+  function send(body,angre){
+    if(!FELLES) return;
+    body.kode=kode(); status('Lagrer …');
+    fetch(SKRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if(d&&d.ok){ fraServer(d.items); return; }
+        if(d&&d.feil==='kode'){ setKode(''); kodeWrap.hidden=false; angre(); undoBox.hidden=true; status('Feil kassekode. Skriv inn koden og prøv igjen.'); kodeIn.focus(); return; }
+        throw 0;
+      })
+      .catch(function(){ angre(); undoBox.hidden=true; status('Fikk ikke lagret. Sjekk nettet og prøv igjen.'); });
+  }
+  if(FELLES){
+    kodeWrap.hidden=!!kode();
+    status('Henter fra regnearket …');
+    window.addEventListener('hashchange',function(){ if(location.hash==='#okonomi') hent(); });
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden&&location.hash==='#okonomi') hent(); });
+    setInterval(function(){ if(!document.hidden&&location.hash==='#okonomi') hent(); },30000);
+  }
   form.addEventListener('submit',function(e){
     e.preventDefault();
     var v=parseFloat(amt.value.replace(/\s/g,'').replace(',','.'));
     if(!(v>0)){ amt.focus(); return; }
+    if(FELLES&&!kode()){ var k=kodeIn.value.trim(); if(!k){ kodeWrap.hidden=false; status('Skriv inn kassekoden (bare første gang).'); kodeIn.focus(); return; } setKode(k); }
     var zl=cur.value==='zl', kr=zl?v*(window.emRate||2.41):v, d=new Date();
-    var it={id:Date.now(),what:what.value.trim(),kr:Math.round(kr*100)/100,zl:zl?v:0,dato:d.getDate()+'.'+(d.getMonth()+1)+'. kl. '+('0'+d.getHours()).slice(-2)+'.'+('0'+d.getMinutes()).slice(-2)};
+    var it={id:String(Date.now()),what:what.value.trim(),kr:Math.round(kr*100)/100,zl:zl?v:0,dato:d.getDate()+'.'+(d.getMonth()+1)+'. kl. '+('0'+d.getHours()).slice(-2)+'.'+('0'+d.getMinutes()).slice(-2)};
+    var fjern=function(){ items=items.filter(function(o){ return o.id!==it.id; }); save(); update(); };
+    var legg=function(){ items.push(it); save(); update(); };
     items.push(it); save();
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches) coins(Math.min(9,3+Math.floor(kr/500)));
     update(it.id);
-    setUndo('Trukket fra: '+(it.what||'Utgift')+' ('+fmt(it.kr)+' kr)',function(){ items=items.filter(function(o){ return o.id!==it.id; }); save(); update(); });
-    form.reset(); what.blur(); amt.blur();
+    send({handling:'legg',item:it},fjern);
+    setUndo('Trukket fra: '+(it.what||'Utgift')+' ('+fmt(it.kr)+' kr)',function(){ fjern(); send({handling:'slett',id:it.id},legg); });
+    form.reset(); what.blur(); amt.blur(); if(kode()) kodeWrap.hidden=true;
   });
-  update();
+  update(); hent();
 })();
 </script>
 </body>
