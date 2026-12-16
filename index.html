@@ -313,6 +313,10 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 .oko-list button{border:0;background:transparent;color:var(--muted,#5b6478);font-size:22px;line-height:1;padding:4px 6px;cursor:pointer}
 .oko-list li.new{animation:okoIn .5s}
 @keyframes okoIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.oko-undo{display:flex;align-items:center;gap:10px;margin-top:12px;background:#EEF2FA;border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 12px;animation:okoIn .4s}
+.oko-undo[hidden]{display:none}
+.oko-undo span{flex:1;min-width:0;font-size:15px;overflow-wrap:anywhere}
+.oko-undo button{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:9px 14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
 .oko-empty{color:var(--muted,#5b6478);margin:6px 0 0}
 @media (prefers-reduced-motion:reduce){.coin,.jar.shake,.oko-list li.new{animation:none}.coin{display:none}}
 </style>
@@ -712,6 +716,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
       </div>
       <button type="submit">Trekk fra kontoen</button>
     </form>
+    <div class="oko-undo" id="okoUndo" hidden><span id="okoUndoTxt"></span><button type="button" id="okoUndoBtn">Angre</button></div>
   </div>
 </section>
 <section>
@@ -1070,14 +1075,20 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
       var a=document.createElement('span'); a.className='a'; a.textContent='–'+fmt(it.kr)+' kr';
       var x=document.createElement('button'); x.type='button'; x.setAttribute('aria-label','Slett '+(it.what||'utgift')); x.innerHTML='&times;';
       x.addEventListener('click',function(){
-        if(!confirmDel(it)) return;
+        var idx=items.indexOf(it);
         items=items.filter(function(o){ return o.id!==it.id; }); save(); update();
+        setUndo('Slettet: '+(it.what||'Utgift')+' ('+fmt(it.kr)+' kr)',function(){ items.splice(idx,0,it); save(); update(); });
       });
       li.appendChild(t); li.appendChild(a); li.appendChild(x); list.appendChild(li);
     });
     empty.hidden=items.length>0;
   }
-  function confirmDel(it){ try{ return window.confirm('Slette «'+(it.what||'utgift')+'» ('+fmt(it.kr)+' kr)?'); }catch(e){ return true; } }
+  var undoBox=document.getElementById('okoUndo'), undoTxt=document.getElementById('okoUndoTxt'), undoFn=null;
+  function setUndo(text,fn){ undoFn=fn; undoTxt.textContent=text; undoBox.hidden=false; }
+  document.getElementById('okoUndoBtn').addEventListener('click',function(){
+    if(undoFn){ var f=undoFn; undoFn=null; f(); }
+    undoBox.hidden=true;
+  });
   function update(newId){ var left=START-used(); render(newId); setLevel(left); countTo(left); }
   form.addEventListener('submit',function(e){
     e.preventDefault();
@@ -1088,6 +1099,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
     items.push(it); save();
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches) coins(Math.min(9,3+Math.floor(kr/500)));
     update(it.id);
+    setUndo('Trukket fra: '+(it.what||'Utgift')+' ('+fmt(it.kr)+' kr)',function(){ items=items.filter(function(o){ return o.id!==it.id; }); save(); update(); });
     form.reset(); what.blur(); amt.blur();
   });
   update();
