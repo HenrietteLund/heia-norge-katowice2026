@@ -337,6 +337,16 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 .komm-hode small{color:var(--muted,#5b6478);font-size:13px;flex:1}
 .komm-hode button{border:0;background:transparent;color:var(--muted,#5b6478);font-size:22px;line-height:1;padding:0 4px;cursor:pointer}
 .komm-list p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.komm-svar{list-style:none;margin:10px 0 0 6px;padding:0 0 0 14px;border-left:3px solid var(--line)}
+.komm-svar li{padding:8px 0}
+.komm-svar li+li{border-top:1px solid var(--line)}
+.komm-svarknapp{margin-top:6px;border:0;background:transparent;color:var(--accent);font:inherit;font-size:15px;font-weight:700;padding:4px 0;cursor:pointer}
+.komm-svarform{margin:10px 0 0 6px;padding-left:14px;border-left:3px solid var(--red);display:grid;gap:8px}
+.komm-svarform textarea{width:100%;box-sizing:border-box;min-height:72px;resize:vertical;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:17px;color:var(--navy)}
+.komm-svarform textarea:focus{outline:none;border-color:var(--red)}
+.komm-svarrad{display:flex;gap:8px;justify-content:flex-end}
+.komm-svarrad button{border:0;border-radius:10px;padding:9px 16px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;background:var(--red);color:#fff}
+.komm-svarrad .komm-avbryt{background:transparent;color:var(--accent);border:1.5px solid var(--accent);padding:7.5px 14.5px}
 .tabs .ny-k{position:absolute;top:-8px;right:-4px;margin:0;border:2px solid var(--bg)}
 </style>
 </head>
@@ -354,7 +364,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
       <div class="cell"><span class="digit" id="s">–</span><small>sek</small></div>
       <div class="board-note" id="note">til avreise fra Bergen 17. desember kl. 17.30</div>
     </div>
-    <p id="updated" style="margin:12px 0 0;font-size:13px;color:#FFFFFF;opacity:.95;text-shadow:0 1px 4px rgba(0,0,0,.7)">Sist oppdatert 16. desember 2026</p>
+    <p id="updated" style="margin:12px 0 0;font-size:13px;color:#FFFFFF;opacity:.95;text-shadow:0 1px 4px rgba(0,0,0,.7)">Sist oppdatert 17. desember 2026</p>
     <div class="mini-calc" title="Valutakalkulator">
       <label class="mc-in"><input id="pln" type="text" inputmode="decimal" autocomplete="off" placeholder="Beløp" aria-label="Beløp i złoty"><span>zł</span></label>
       <span class="mc-eq">=</span>
@@ -1193,12 +1203,12 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
   });
   update(); hent();
 })();
-// Kommentarer: lagres i det felles regnearket
+// Kommentarer: lagres i det felles regnearket, med svar på kommentarer
 (function(){
   var form=document.getElementById('kommForm'), SKRIPT=window.EM_SKRIPT; if(!form||!SKRIPT) return;
   var list=document.getElementById('kommList'), empty=document.getElementById('kommEmpty'), statusEl=document.getElementById('kommStatus'),
       navn=document.getElementById('kommNavn'), tekst=document.getElementById('kommTekst'),
-      tab=document.querySelector('.tabs a[data-tab="kommentarer"]'), items=[], henter=false;
+      tab=document.querySelector('.tabs a[data-tab="kommentarer"]'), items=[], henter=false, apen=null, venter=false;
   var CACHE='em2026-komm', MINE='em2026-komm-mine', SETT='em2026-komm-sett', NAVN='em2026-komm-navn';
   function get(k,d){ try{ var v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }
   function set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
@@ -1207,6 +1217,7 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
   function kode(){ try{ return localStorage.getItem('em2026-kassekode')||''; }catch(e){ return ''; } }
   function her(){ return location.hash==='#kommentarer'; }
   function klokke(){ var d=new Date(); return ('0'+d.getHours()).slice(-2)+'.'+('0'+d.getMinutes()).slice(-2); }
+  function naa(){ var d=new Date(); return d.getDate()+'.'+(d.getMonth()+1)+'. kl. '+klokke(); }
   function merke(){
     var nye=items.some(function(k){ return +k.id>sett && !mine[k.id]; }), b=tab&&tab.querySelector('.ny-k');
     if(her()){ var maks=items.reduce(function(m,k){ return Math.max(m,+k.id); },sett); if(maks>sett){ sett=maks; set(SETT,sett); } nye=false; }
@@ -1214,32 +1225,69 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
     if(nye&&!b){ b=document.createElement('span'); b.className='ny ny-k'; b.textContent='Ny'; tab.appendChild(b); }
     else if(!nye&&b) b.remove();
   }
+  function slettKnapp(k){
+    if(!(mine[k.id]||kode())) return null;
+    var x=document.createElement('button'); x.type='button'; x.className='komm-x'; x.setAttribute('aria-label','Slett'); x.innerHTML='&times;';
+    x.addEventListener('click',function(){
+      if(!window.confirm(k.svarTil?'Slette svaret?':'Slette kommentaren og svarene på den?')) return;
+      items=items.filter(function(o){ return o.id!==k.id && o.svarTil!==k.id; }); if(apen===k.id) apen=null; render();
+      send({handling:'slett-kommentar',id:k.id,nokkel:mine[k.id]||'',kode:kode()});
+    });
+    return x;
+  }
+  function blokk(k,newId,cls){
+    var li=document.createElement('li'); li.className=(cls||'')+(k.id===newId?' new':'');
+    var h=document.createElement('div'); h.className='komm-hode';
+    var b=document.createElement('b'); b.textContent=k.navn||'Anonym';
+    var sm=document.createElement('small'); sm.textContent=k.dato;
+    h.appendChild(b); h.appendChild(sm);
+    var x=slettKnapp(k); if(x) h.appendChild(x);
+    var p=document.createElement('p'); p.textContent=k.tekst;
+    li.appendChild(h); li.appendChild(p);
+    return li;
+  }
+  function svarSkjema(k){
+    var f=document.createElement('form'); f.className='komm-svarform'; f.autocomplete='off';
+    var ta=document.createElement('textarea'); ta.maxLength=500; ta.required=true; ta.placeholder='Skriv et svar til '+(k.navn||'Anonym')+' …'; ta.setAttribute('aria-label','Svar');
+    var rad=document.createElement('div'); rad.className='komm-svarrad';
+    var avbryt=document.createElement('button'); avbryt.type='button'; avbryt.className='komm-avbryt'; avbryt.textContent='Avbryt';
+    var send_=document.createElement('button'); send_.type='submit'; send_.textContent='Send svar';
+    rad.appendChild(avbryt); rad.appendChild(send_); f.appendChild(ta); f.appendChild(rad);
+    avbryt.addEventListener('click',function(){ apen=null; render(); });
+    f.addEventListener('submit',function(e){
+      e.preventDefault(); var t=ta.value.trim(); if(!t){ ta.focus(); return; }
+      apen=null; legg(t,k.id);
+    });
+    setTimeout(function(){ ta.focus(); },0);
+    return f;
+  }
   function render(newId){
-    items.sort(function(a,b){ return (+b.id)-(+a.id); });
+    venter=false;
+    var topp=items.filter(function(k){ return !k.svarTil || !items.some(function(o){ return o.id===k.svarTil; }); })
+                  .sort(function(a,b){ return (+b.id)-(+a.id); });
     list.innerHTML='';
-    items.forEach(function(k){
-      var li=document.createElement('li'); if(k.id===newId) li.className='new';
-      var h=document.createElement('div'); h.className='komm-hode';
-      var b=document.createElement('b'); b.textContent=k.navn||'Anonym';
-      var sm=document.createElement('small'); sm.textContent=k.dato;
-      h.appendChild(b); h.appendChild(sm);
-      if(mine[k.id]||kode()){
-        var x=document.createElement('button'); x.type='button'; x.setAttribute('aria-label','Slett kommentar'); x.innerHTML='&times;';
-        x.addEventListener('click',function(){
-          if(!window.confirm('Slette kommentaren?')) return;
-          items=items.filter(function(o){ return o.id!==k.id; }); render();
-          send({handling:'slett-kommentar',id:k.id,nokkel:mine[k.id]||'',kode:kode()});
-        });
-        h.appendChild(x);
+    topp.forEach(function(k){
+      var li=blokk(k,newId,'komm-topp');
+      var svar=items.filter(function(o){ return o.svarTil===k.id; }).sort(function(a,b){ return (+a.id)-(+b.id); });
+      if(svar.length){
+        var ul=document.createElement('ul'); ul.className='komm-svar';
+        svar.forEach(function(s){ ul.appendChild(blokk(s,newId,'')); });
+        li.appendChild(ul);
       }
-      var p=document.createElement('p'); p.textContent=k.tekst;
-      li.appendChild(h); li.appendChild(p); list.appendChild(li);
+      if(apen===k.id) li.appendChild(svarSkjema(k));
+      else {
+        var sv=document.createElement('button'); sv.type='button'; sv.className='komm-svarknapp'; sv.textContent='Svar';
+        sv.addEventListener('click',function(){ apen=k.id; render(); });
+        li.appendChild(sv);
+      }
+      list.appendChild(li);
     });
     empty.hidden=items.length>0;
   }
   function fraServer(l,newId){
-    items=(l||[]).map(function(o){ return {id:String(o.id),navn:o.navn||'',tekst:o.tekst||'',dato:o.dato||''}; });
-    set(CACHE,items); render(newId); merke(); statusEl.textContent='Oppdatert kl. '+klokke();
+    items=(l||[]).map(function(o){ return {id:String(o.id),navn:o.navn||'',tekst:o.tekst||'',dato:o.dato||'',svarTil:String(o.svarTil||'')}; });
+    set(CACHE,items); merke(); statusEl.textContent='Oppdatert kl. '+klokke();
+    if(apen) venter=true; else render(newId);
   }
   function hent(){
     if(henter) return; henter=true;
@@ -1253,19 +1301,29 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
     statusEl.textContent='Sender …';
     return fetch(SKRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
       .then(function(r){ return r.json(); })
-      .then(function(d){ if(d&&d.ok) fraServer(d.items,newId); else throw 0; })
-      .catch(function(){ if(feil) feil(); statusEl.textContent='Fikk ikke sendt. Sjekk nettet og prøv igjen.'; hent(); });
+      .then(function(d){
+        if(!(d&&d.ok)) throw 0;
+        if(newId && !(d.items||[]).some(function(o){ return String(o.id)===newId; })) throw 0;
+        fraServer(d.items,newId);
+      })
+      .catch(function(){ if(feil) feil(); statusEl.textContent='Fikk ikke lagret. Sjekk nettet og prøv igjen.'; });
+  }
+  function legg(t,svarTil){
+    var n=navn.value.trim(); set(NAVN,n);
+    var id=String(Date.now()), nokkel=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
+    var k={id:id,navn:n,tekst:t,dato:naa(),nokkel:nokkel,svarTil:svarTil||''};
+    mine[id]=nokkel; set(MINE,mine);
+    items.push({id:id,navn:n,tekst:t,dato:k.dato,svarTil:k.svarTil}); render(id);
+    send({handling:'kommentar',item:k},id,function(){
+      items=items.filter(function(o){ return o.id!==id; });
+      if(svarTil){ apen=svarTil; render(); var ta=list.querySelector('.komm-svarform textarea'); if(ta) ta.value=t; }
+      else { render(); tekst.value=t; }
+    });
   }
   form.addEventListener('submit',function(e){
     e.preventDefault();
     var t=tekst.value.trim(); if(!t){ tekst.focus(); return; }
-    var n=navn.value.trim(); set(NAVN,n);
-    var d=new Date(), id=String(Date.now()), nokkel=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
-    var k={id:id,navn:n,tekst:t,dato:d.getDate()+'.'+(d.getMonth()+1)+'. kl. '+klokke(),nokkel:nokkel};
-    mine[id]=nokkel; set(MINE,mine);
-    items.push({id:id,navn:n,tekst:t,dato:k.dato}); render(id);
-    var gammel=t; tekst.value=''; tekst.blur();
-    send({handling:'kommentar',item:k},id,function(){ items=items.filter(function(o){ return o.id!==id; }); render(); tekst.value=gammel; });
+    tekst.value=''; tekst.blur(); legg(t,'');
   });
   render(); merke(); hent();
   window.addEventListener('hashchange',function(){ if(her()){ merke(); hent(); } });
