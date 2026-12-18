@@ -383,13 +383,6 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
   <div class="wrap">
     <h1>Heia Norge!<br>Katowice 2026</h1>
     <p class="sub">Monica og Henriette på EM-tur</p>
-    <div class="board" role="timer" aria-live="off">
-      <div class="cell"><span class="digit" id="d">–</span><small>dager</small></div>
-      <div class="cell"><span class="digit" id="h">–</span><small>timer</small></div>
-      <div class="cell"><span class="digit" id="m">–</span><small>min</small></div>
-      <div class="cell"><span class="digit" id="s">–</span><small>sek</small></div>
-      <div class="board-note" id="note">til avreise fra Bergen 17. desember kl. 17.30</div>
-    </div>
     <p id="updated" style="margin:12px 0 0;font-size:13px;color:#FFFFFF;opacity:.95;text-shadow:0 1px 4px rgba(0,0,0,.7)">Sist oppdatert 18. desember 2026</p>
     <div class="mini-calc" title="Valutakalkulator">
       <label class="mc-in"><input id="pln" type="text" inputmode="decimal" autocomplete="off" placeholder="Beløp" aria-label="Beløp i złoty"><span>zł</span></label>
@@ -720,26 +713,6 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
 
 <script>
 (function(){
-  // Nedtelling til avreise
-  var target = new Date('2026-12-17T17:30:00+01:00').getTime();
-  var els = {d:document.getElementById('d'),h:document.getElementById('h'),m:document.getElementById('m'),s:document.getElementById('s')};
-  var note = document.getElementById('note');
-  function pad(n){return n<10?'0'+n:''+n}
-  function tick(){
-    var diff = target - Date.now();
-    if(diff <= 0){
-      els.d.textContent='0';els.h.textContent='00';els.m.textContent='00';els.s.textContent='00';
-      note.textContent='Vi er på tur! Heia Norge!';
-      return;
-    }
-    var s=Math.floor(diff/1000);
-    els.d.textContent=Math.floor(s/86400);
-    els.h.textContent=pad(Math.floor(s%86400/3600));
-    els.m.textContent=pad(Math.floor(s%3600/60));
-    els.s.textContent=pad(s%60);
-    setTimeout(tick,1000);
-  }
-  tick();
 
 })();
 
