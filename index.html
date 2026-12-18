@@ -84,6 +84,12 @@ ol.trip li:not(:last-child)::after{content:"";position:absolute;left:14px;top:32
 .here h3,.here .teams{color:#fff}
 .here h3 span,.here .when{color:#C9D3E6}
 .here .match{border-color:rgba(255,255,255,.18)}
+.match .runde{display:block;font-size:13px;font-weight:600;opacity:.75;margin-bottom:2px}
+.match .vinner{font-weight:800}
+.match .taper{font-weight:400;opacity:.7}
+.match .res{margin-left:4px;white-space:nowrap;color:#7EE3A0}
+.match .when{align-self:center}
+.match .vant{align-self:center;white-space:nowrap;background:#1E7A46;color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px}
 .tag{display:inline-block;background:var(--red);color:#fff;border-radius:999px;font-size:13px;font-weight:700;padding:2px 10px;margin-left:6px;vertical-align:2px}
 
 /* Tropp */
@@ -461,11 +467,11 @@ footer{padding:36px 0 40px;font-size:14px;color:var(--muted)}
   </div>
   <div class="panel stage here">
     <h3 data-id="sluttspill-klart" data-ny="2026-12-17T15:50:00+01:00">Sluttspill <span>Spodek Arena, Katowice</span></h3>
-    <div class="match" data-id="res-5plass" data-ny="2026-12-18T17:05:00+01:00"><span class="teams">Om 5. plass: Danmark – Nederland <b>31–27</b></span><span class="when">Fre 18. des, 15.00</span></div>
-    <div class="match"><span class="teams">Semifinale: Ungarn – Tyskland</span><span class="when">Fre 18. des, 17.45</span></div>
-    <div class="match"><span class="teams"><b>Semifinale: Norge – Frankrike</b></span><span class="when"><b>Fre 18. des, 20.30</b></span></div>
-    <div class="match"><span class="teams">Bronsefinale</span><span class="when">Søn 20. des, 15.15</span></div>
-    <div class="match"><span class="teams">Finale</span><span class="when">Søn 20. des, 18.00</span></div>
+    <div class="match ferdig" data-id="res-5plass" data-ny="2026-12-18T17:05:00+01:00"><span class="teams"><small class="runde">Om 5. plass</small><span class="vinner">Danmark</span> – <span class="taper">Nederland</span> <b class="res">31–27</b></span><span class="vant">Danmark vant</span></div>
+    <div class="match"><span class="teams"><small class="runde">Semifinale</small>Ungarn – Tyskland</span><span class="when">Fre 18. des, 17.45</span></div>
+    <div class="match"><span class="teams"><small class="runde">Semifinale</small><b>Norge – Frankrike</b></span><span class="when"><b>Fre 18. des, 20.30</b></span></div>
+    <div class="match"><span class="teams"><small class="runde">Bronsefinale</small>Taperne av semifinalene</span><span class="when">Søn 20. des, 15.15</span></div>
+    <div class="match"><span class="teams"><small class="runde">Finale</small>Vinnerne av semifinalene</span><span class="when">Søn 20. des, 18.00</span></div>
   </div>
   <p class="muted" style="font-size:14px;margin:4px 0 0">Tider i norsk tid, sjekk endelige kamptider på eurohandball.com.</p>
 </section>
